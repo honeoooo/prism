@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Параллелепипед и призма — тренажёр</title>
+<style>
+:root{--g:#186447;--b:#015B76;--s:#DEBAB1;--r:#CA6378;--l:#739842}
+*{box-sizing:border-box}body{margin:0;font-family:Segoe UI,Arial,sans-serif;background:#f6f1ee;color:#222;line-height:1.45}
+header{background:var(--g);color:#fff;padding:16px 24px}header h1{margin:0;font-size:22px}
+nav{display:flex;gap:6px;padding:10px 24px;background:#fff;border-bottom:3px solid var(--s);flex-wrap:wrap}
+nav button{border:0;background:var(--s);color:#222;padding:8px 14px;border-radius:8px;cursor:pointer;font-size:15px}
+nav button.on{background:var(--b);color:#fff}
+section{display:none;padding:18px 24px;max-width:1200px;margin:auto}section.on{display:block}
+.theory{background:#fff;border-left:6px solid var(--l);padding:10px 16px;border-radius:8px;margin-bottom:14px}
+.row{display:flex;gap:16px;flex-wrap:wrap}.col{flex:1 1 380px}
+canvas{background:#fff;border:2px solid var(--s);border-radius:12px;width:100%;touch-action:none;cursor:grab}
+.panel{background:#fff;border-radius:12px;padding:12px 16px;margin-bottom:12px;border:1px solid var(--s)}
+.panel h3{margin:0 0 6px;color:var(--b)}
+button.b{background:var(--g);color:#fff;border:0;padding:8px 14px;border-radius:8px;cursor:pointer;margin:3px 3px 3px 0;font-size:14px}
+button.b.alt{background:var(--b)}button.b:hover{opacity:.88}
+label{display:grid;grid-template-columns:150px 1fr 48px;align-items:center;font-size:14px;gap:6px}
+input[type=range]{accent-color:var(--g)}
+.chk{list-style:none;padding:0;margin:0}.chk li{padding:2px 0}.ok{color:var(--g);font-weight:600}.no{color:var(--r);opacity:.5}
+.badge{display:inline-block;background:var(--g);color:#fff;padding:4px 12px;border-radius:20px;font-weight:600}
+.change{background:#f3e3de;border-left:5px solid var(--r);padding:8px 12px;border-radius:6px;margin-top:8px}
+.cards{display:flex;align-items:stretch;gap:6px}.cards .card{flex:1 1 0;min-width:0}
+.arr{flex:0 0 26px;align-self:center;text-align:center;color:var(--g);font-size:26px;font-weight:700}.arr::before{content:'\2192'}.arr.hid{visibility:hidden}
+html{overflow-x:hidden}
+.card{background:#fff;border:2px solid var(--s);border-radius:12px;padding:8px}.card h3{margin:4px 0;color:var(--g)}
+.card canvas{cursor:default;border:0}.card ul{margin:4px 0 4px 18px;padding:0;font-size:14px}
+.q{background:#fff;border-radius:12px;padding:12px 16px;margin-bottom:12px;border:1px solid var(--s)}
+.q button{display:block;margin:5px 0;padding:7px 12px;border:2px solid var(--s);background:#fff;border-radius:8px;cursor:pointer;text-align:left;width:100%;font-size:15px}
+.q button.good{background:var(--l);color:#fff;border-color:var(--l)}.q button.bad{background:var(--r);color:#fff;border-color:var(--r)}
+.hint{margin-top:6px;padding:8px 12px;background:#e6f0f3;border-left:5px solid var(--b);border-radius:6px;display:none}
+.res{font-size:20px;background:var(--g);color:#fff;padding:16px;border-radius:12px;display:none}
+small{color:#555}.hl{color:var(--r);font-weight:700}nav button.lock{opacity:.5}#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--b);color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;z-index:99;display:none;max-width:90%;text-align:center}
+select{width:100%;min-width:0;font-size:13px}label>*{min-width:0}.col{min-width:0}#presets>*{min-width:0}
+@media(max-width:900px){.cards{flex-direction:column;align-items:stretch}.cards .card{flex:none}.arr{flex:0 0 auto;height:28px;line-height:28px;align-self:center}.arr::before{content:'\2193'}}
+@media(max-width:600px){section{padding:10px 12px}header{padding:10px 14px}header h1{font-size:19px}nav{padding:6px 10px}nav button{font-size:13px;padding:6px 9px}
+.theory{padding:8px 12px;font-size:14px;margin-bottom:10px}
+label{grid-template-columns:105px 1fr 40px;font-size:13px}#presets button{font-size:12px;padding:6px 4px}.card canvas{height:auto}
+.row{display:block}.col{display:contents}
+.stick{position:sticky;top:0;z-index:10;background:#f6f1ee;padding:3px 0 4px;box-shadow:0 5px 6px -5px rgba(0,0,0,.35)}
+.panel{margin-bottom:8px}.btns{margin:8px 0 4px}}
+</style></head><body>
+<header><h1>Параллелепипед и призма</h1><small style="color:#DEBAB1">10 класс, стереометрия</small></header>
+<nav id="nav"></nav><div id="toast"></div>
+
+<section id="s0" class="on">
+<div class="theory">Перетаскивайте красную точку на верхнем основании, <b>двигайте ползунки</b> или нажимайте «Далее». Чтобы <b>вращать</b> фигуру, тяните за пустое место на рисунке!</div>
+<div class="row"><div class="col"><div class="stick"><canvas id="c1" width="640" height="470"></canvas></div>
+<div class="btns"><button class="b alt" id="back">← Назад</button><button class="b" id="next">Далее →</button><span id="stepLbl"></span></div></div>
+<div class="col">
+<div class="panel"><h3>Параметры</h3>
+<label>Сдвиг верха по X<input type="range" id="p_cx" min="-1.5" max="1.5" step="0.01"><span id="v_cx"></span></label>
+<label>Сдвиг верха по Y<input type="range" id="p_cy" min="-1.5" max="1.5" step="0.01"><span id="v_cy"></span></label>
+<label>Угол основания, °<input type="range" id="p_phi" min="40" max="90" step="0.5"><span id="v_phi"></span></label>
+<label>Сторона a<input type="range" id="p_a" min="0.8" max="2.2" step="0.01"><span id="v_a"></span></label>
+<label>Сторона b<input type="range" id="p_b" min="0.8" max="2.2" step="0.01"><span id="v_b"></span></label>
+<label>Высота h<input type="range" id="p_h" min="0.8" max="2.2" step="0.01"><span id="v_h"></span></label>
+</div>
+</div></div></section>
+
+<section id="s1">
+<div class="theory">Мы рассмотрели четыре вида параллелепипеда. Каждый следующий — частный случай предыдущего: <b>куб ⊂ прямоугольный ⊂ прямой ⊂ параллелепипед</b>.</div>
+<div class="cards" id="cards"></div>
+<div style="margin-top:14px"><button class="b" onclick="show(2)">Далее →</button></div></section>
+
+<section id="s2">
+<div class="theory">Попробуй поиграться с количеством сторон и другими параметрами!</div>
+<div class="row"><div class="col"><div class="stick"><canvas id="c2" width="640" height="470"></canvas></div></div>
+<div class="col">
+<div class="panel"><h3>Параметры</h3>
+<label>Число сторон основания<input type="range" id="q_n" min="3" max="8" step="1"><span id="w_n"></span></label>
+<label>Основание<select id="q_kind"><option value="reg">правильный многоугольник</option><option value="irr">неправильный (для n=4 — параллелограмм)</option></select><span></span></label>
+<label>Наклон по X<input type="range" id="q_cx" min="-1.5" max="1.5" step="0.01"><span id="w_cx"></span></label>
+<label>Наклон по Y<input type="range" id="q_cy" min="-1.5" max="1.5" step="0.01"><span id="w_cy"></span></label>
+<label>Высота h<input type="range" id="q_h" min="0.8" max="2.4" step="0.01"><span id="w_h"></span></label>
+</div>
+<div id="presets" style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px"></div>
+</div></div></section>
+
+<section id="s3">
+<div class="theory">Посмотрим ещё раз на понятия «<b>правильная</b>» и «<b>прямая</b>» на примере треугольной призмы:</div>
+<div class="cards" id="cards2"></div>
+<div style="margin-top:14px"><button class="b" onclick="show(4)">Далее →</button></div></section>
+
+<section id="s4">
+<div id="quiz"></div><div class="res" id="res"></div></section>
+
+<script>
+const G='#186447',B='#015B76',S='#DEBAB1',R='#CA6378',L='#739842';
+const secs=['Параллелепипед','Обобщение','Призма','Обобщение','Закрепление'];
+let unlocked=location.hash=='#summary';const visited=new Set([0]);let toastT;
+function toast(t){const e=document.getElementById('toast');e.textContent=t;e.style.display='block';clearTimeout(toastT);toastT=setTimeout(()=>e.style.display='none',2500)}
+const nav=document.getElementById('nav');
+secs.forEach((t,i)=>{const b=document.createElement('button');b.textContent=(i+1)+'. '+t;b.onclick=()=>show(i);nav.appendChild(b)});
+function updNav(){[...nav.children].forEach((b,k)=>{const lk=!unlocked&&k>0;b.classList.toggle('lock',lk);b.textContent=(lk?'🔒 ':'')+(k+1)+'. '+secs[k]})}
+updNav();
+function show(i){if(!unlocked&&i>0){toast('Сначала пройдите все 4 шага в первом разделе');return}secs.forEach((_,k)=>{document.getElementById('s'+k).classList.toggle('on',k==i);nav.children[k].classList.toggle('on',k==i)});if(i==1)drawCards();if(i==3)drawCards2()}
+show(0);
+const mob=matchMedia('(max-width:600px)');const D={w:640,h:470,sc:70};
+function applyDims(){const m=mob.matches;D.w=m?360:640;D.h=m?300:470;D.sc=m?40:70;const rh=m?23:38,bot=Math.round(2.6*rh),tops={c1:m?30:42,c2:m?30:42};['c1','c2'].forEach(id=>{const c=document.getElementById(id);c.width=D.w;c.height=D.h;c._offy=(tops[id]-bot)/2})}
+applyDims();
+document.addEventListener('gesturestart',e=>e.preventDefault());
+document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
+
+function buildPrism(base,c){const n=base.length,v=[];base.forEach(p=>v.push([p[0],p[1],0]));base.forEach(p=>v.push([p[0]+c[0],p[1]+c[1],c[2]]));
+ const f=[[...Array(n).keys()],[...Array(n).keys()].map(i=>n+i)];
+ for(let i=0;i<n;i++)f.push([i,(i+1)%n,n+(i+1)%n,n+i]);
+ const cen=[0,1,2].map(k=>v.reduce((s,p)=>s+p[k],0)/v.length);return{v,f,cen,n}}
+function cross(a,b){return[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]]}
+let OFFY=0;
+function proj(p,view,cen,sc,W,H,off){const x=p[0]-cen[0],y=p[1]-cen[1],z=p[2]-cen[2];
+ const cy=Math.cos(view.yaw),sy=Math.sin(view.yaw),x1=x*cy-y*sy,y1=x*sy+y*cy,cp=Math.cos(view.pitch),sp=Math.sin(view.pitch);
+ return{x:W/2+x1*sc,y:H/2+off+OFFY-(z*cp+y1*sp)*sc,d:-y1*cp+z*sp,rx:x1,ry:y1,rz:z}}
+function draw(cv,sol,view,sc,handle,faceCol){OFFY=cv._offy||0;const ctx=cv.getContext('2d'),W=cv.width,H=cv.height;ctx.clearRect(0,0,W,H);
+ const P=sol.v.map(p=>proj(p,view,sol.cen,sc,W,H,0));
+ const vis=sol.f.map(f=>{let c=[0,0,0];f.forEach(i=>{for(let k=0;k<3;k++)c[k]+=sol.v[i][k]/f.length});
+  const a=sol.v[f[0]],b=sol.v[f[1]],d=sol.v[f[2]];let nn=cross([b[0]-a[0],b[1]-a[1],b[2]-a[2]],[d[0]-b[0],d[1]-b[1],d[2]-b[2]]);
+  if(nn[0]*(c[0]-sol.cen[0])+nn[1]*(c[1]-sol.cen[1])+nn[2]*(c[2]-sol.cen[2])<0)nn=nn.map(t=>-t);
+  const cy=Math.cos(view.yaw),sy=Math.sin(view.yaw),cp=Math.cos(view.pitch),sp=Math.sin(view.pitch);
+  const y1=nn[0]*sy+nn[1]*cy;return(-y1*cp+nn[2]*sp)>0});
+ const E={};sol.f.forEach((f,fi)=>f.forEach((a,k)=>{const b=f[(k+1)%f.length],key=Math.min(a,b)+'_'+Math.max(a,b);E[key]=E[key]||{a,b,v:false};if(vis[fi])E[key].v=true}));
+ const gz=Math.min(...sol.v.map(p=>p[2]));
+ // floor
+ const gp=[[-3,-3],[3,-3],[3,3],[-3,3]].map(q=>proj([q[0]+sol.cen[0],q[1]+sol.cen[1],gz],view,sol.cen,sc,W,H,0));
+ ctx.fillStyle='rgba(222,186,177,.25)';ctx.beginPath();gp.forEach((q,i)=>i?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y));ctx.fill();
+ Object.values(E).filter(e=>!e.v).forEach(e=>{ctx.setLineDash([5,5]);ctx.strokeStyle='#888';ctx.lineWidth=1.3;ctx.beginPath();ctx.moveTo(P[e.a].x,P[e.a].y);ctx.lineTo(P[e.b].x,P[e.b].y);ctx.stroke()});
+ ctx.setLineDash([]);
+ sol.f.forEach((f,fi)=>{if(!vis[fi])return;ctx.beginPath();f.forEach((i,k)=>k?ctx.lineTo(P[i].x,P[i].y):ctx.moveTo(P[i].x,P[i].y));ctx.closePath();
+  ctx.fillStyle=fi==0?'rgba(1,91,118,.25)':fi==1?'rgba(115,152,66,.45)':(faceCol||'rgba(24,100,71,.28)');ctx.fill()});
+ Object.values(E).filter(e=>e.v).forEach(e=>{ctx.strokeStyle=G;ctx.lineWidth=2.2;ctx.beginPath();ctx.moveTo(P[e.a].x,P[e.a].y);ctx.lineTo(P[e.b].x,P[e.b].y);ctx.stroke()});
+ // height
+ const n=sol.n,t=sol.v[n],tp=P[n];const foot=proj([t[0],t[1],0],view,sol.cen,sc,W,H,0);
+ if(handle){ctx.setLineDash([3,4]);ctx.strokeStyle=R;ctx.lineWidth=1.8;ctx.beginPath();ctx.moveTo(tp.x,tp.y);ctx.lineTo(foot.x,foot.y);ctx.stroke();ctx.setLineDash([]);
+  ctx.fillStyle=R;ctx.beginPath();ctx.arc(foot.x,foot.y,3,0,7);ctx.fill();
+  let hc=[0,0,0];for(let i=n;i<2*n;i++)for(let k=0;k<3;k++)hc[k]+=sol.v[i][k]/n;const h=proj(hc,view,sol.cen,sc,W,H,0);
+  ctx.fillStyle=R;ctx.beginPath();ctx.arc(h.x,h.y,9,0,7);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke();
+  ctx.fillStyle='#222';ctx.font='13px Arial';ctx.fillText('тяни',h.x+12,h.y+4);cv._h=h}
+ cv._sc=sc;cv._sol=sol;cv._view=view;}
+
+function fitFont(ctx,txt,px,maxW,bold){let f=px;for(;;){ctx.font=(bold?'bold ':'')+f+'px Arial';if(ctx.measureText(txt).width<=maxW||f<=8)break;f-=0.5}}
+function drawInfo(cv,name,sub,props){const ctx=cv.getContext('2d'),W=cv.width,H=cv.height,m=mob.matches;ctx.textBaseline='middle';ctx.textAlign='center';
+ name=name.charAt(0).toUpperCase()+name.slice(1);
+ fitFont(ctx,name,m?18:26,W-16,true);ctx.fillStyle=G;ctx.fillText(name,W/2,m?16:24);
+ const rh=m?23:38,y0=H-4*rh-4;ctx.fillStyle='rgba(255,255,255,.72)';ctx.fillRect(4,y0-2,W-8,4*rh+4);ctx.textAlign='left';
+ props.forEach((p,i)=>{const y=y0+i*rh+rh/2,txt=(p.ok?'✔ ':'✘ ')+p.t;
+  fitFont(ctx,txt,m?16:23,W-24,p.ok);ctx.globalAlpha=p.ok?1:.5;ctx.fillStyle=p.ok?G:R;ctx.fillText(txt,12,y);ctx.globalAlpha=1});
+ ctx.textBaseline='alphabetic'}
+function setupDrag(cv,view,getSc,onHandle,redraw){let mode=null,lx,ly;
+ cv.onpointerdown=e=>{const r=cv.getBoundingClientRect(),k=cv.width/r.width,x=(e.clientX-r.left)*k,y=(e.clientY-r.top)*k;lx=x;ly=y;
+  mode=(cv._h&&Math.hypot(x-cv._h.x,y-cv._h.y)<26)?'h':'r';cv.setPointerCapture(e.pointerId)};
+ cv.onpointermove=e=>{if(!mode)return;const r=cv.getBoundingClientRect(),k=cv.width/r.width,x=(e.clientX-r.left)*k,y=(e.clientY-r.top)*k,dx=x-lx,dy=y-ly;lx=x;ly=y;
+  if(mode=='r'){view.yaw+=dx*0.01;view.pitch=Math.max(0.05,Math.min(1.4,view.pitch+dy*0.006));redraw()}
+  else{const sc=getSc(),cy=Math.cos(view.yaw),sy=Math.sin(view.yaw),sp=Math.sin(view.pitch);
+   // screen: sx = x1*sc ; sy_up = y1*sp*sc ; x1=x cy - y sy ; y1 = x sy + y cy
+   const a=dx/sc,bb=-dy/(sc*sp); // x1=a, y1=bb
+   const wx=a*cy+bb*sy,wy=-a*sy+bb*cy;onHandle(wx,wy);}};
+ cv.onpointerup=cv.onpointercancel=()=>{mode=null};
+ cv.addEventListener('touchstart',e=>{const t=e.touches[0],r=cv.getBoundingClientRect(),k=cv.width/r.width,x=(t.clientX-r.left)*k,y=(t.clientY-r.top)*k;
+  if(cv._h&&Math.hypot(x-cv._h.x,y-cv._h.y)<26)e.preventDefault()},{passive:false})}
+
+// ---------- Parallelepiped
+const view1={yaw:-0.5,pitch:0.55};
+const P0={a:1.6,b:1.2,phi:70,cx:0.7,cy:0.5,h:1.5};let P={...P0};let stepNote='';let step=0;
+const ids=['cx','cy','phi','a','b','h'];
+function pbase(){const f=P.phi*Math.PI/180;return[[0,0],[P.a,0],[P.a+P.b*Math.cos(f),P.b*Math.sin(f)],[P.b*Math.cos(f),P.b*Math.sin(f)]]}
+function pstate(){const e=0.03;const straight=Math.abs(P.cx)<e&&Math.abs(P.cy)<e,rect=Math.abs(P.phi-90)<0.8,eq=Math.abs(P.a-P.b)<e&&Math.abs(P.a-P.h)<e;
+ return{straight,rect,eq,cube:straight&&rect&&eq}}
+const notes=[
+'Начало: боковое ребро наклонено, основание — обычный параллелограмм. Все 6 граней — параллелограммы.',
+'<b>Что изменилось:</b> мы сдвинули верхнее основание так, что оно оказалось ровно над нижним (сдвиги по X и Y стали 0). Боковые рёбра теперь перпендикулярны плоскости основания, а значит боковые грани стали <b>прямоугольниками</b> (параллелограмм с прямым углом). Основание по-прежнему параллелограмм (угол ≠ 90°) → получился <b>прямой параллелепипед</b>.',
+'<b>Что изменилось:</b> угол основания стал 90°, поэтому параллелограмм в основании превратился в <b>прямоугольник</b>. Боковые рёбра уже перпендикулярны основанию, поэтому теперь все 6 граней — прямоугольники → <b>прямоугольный параллелепипед</b> (три измерения a, b, h в общем случае разные).',
+'<b>Что изменилось:</b> выровняли длины: a = b = h. Все рёбра равны, прямоугольники превратились в <b>квадраты</b> → получился <b>куб</b>.'];
+const T1={...P0,cx:0,cy:0},T2={...T1,phi:90},T3={...T2,a:1.4,b:1.4,h:1.4};
+const stepTargets=[{...P0},T1,T2,T3];
+const backNotes=['<b>Что изменилось (шаг назад):</b> верхнее основание снова сдвинуто относительно нижнего. Боковые рёбра опять наклонены к основанию, поэтому боковые грани перестали быть прямоугольниками и снова стали обычными параллелограммами. Фигура вернулась к общему параллелепипеду.',
+'<b>Что изменилось (шаг назад):</b> угол основания вернулся к 70°, прямоугольник в основании снова стал параллелограммом. Боковые рёбра по-прежнему перпендикулярны основанию, поэтому боковые грани остались прямоугольниками, а верхняя и нижняя грани — нет. Это снова прямой параллелепипед.',
+'<b>Что изменилось (шаг назад):</b> длины a, b, h снова разные, поэтому квадраты перестали быть квадратами, но остались прямоугольниками. Это снова прямоугольный параллелепипед, а не куб.'];
+function name1(){const s=pstate();return s.cube?'куб':s.straight&&s.rect?'прямоугольный параллелепипед':s.straight?'прямой параллелепипед':'наклонный параллелепипед'}
+function upd1(){ids.forEach(k=>{document.getElementById('p_'+k).value=P[k];document.getElementById('v_'+k).textContent=(+P[k]).toFixed(2)});
+ const s=pstate();
+ document.getElementById('stepLbl').textContent=' Шаг '+(step+1)+' из 4';
+ document.getElementById('next').textContent=step==3?'Обобщение →':'Далее →';document.getElementById('back').style.visibility=step==0?'hidden':'visible';
+ const b=pbase(),cv=document.getElementById('c1');draw(cv,buildPrism(b,[P.cx,P.cy,P.h]),view1,D.sc,true,null);
+ drawInfo(cv,name1(),'',[{ok:true,t:'Все грани — параллелограммы'},{ok:s.straight,t:'Рёбра ⟂ основанию'},{ok:s.straight&&s.rect,t:'Основание — прямоугольник'},{ok:s.cube,t:'a = b = h'}])}
+ids.forEach(k=>document.getElementById('p_'+k).oninput=e=>{P[k]=+e.target.value;stepNote='';upd1()});
+setupDrag(document.getElementById('c1'),view1,()=>D.sc,(wx,wy)=>{P.cx=Math.max(-1.5,Math.min(1.5,P.cx+wx));P.cy=Math.max(-1.5,Math.min(1.5,P.cy+wy));if(Math.abs(P.cx)<0.04)P.cx=0;if(Math.abs(P.cy)<0.04)P.cy=0;stepNote='';upd1()},upd1);
+let anim=null;
+function animateTo(obj,tgt,upd,done){cancelAnimationFrame(anim);const from={...obj},t0=performance.now(),D=1100;
+ (function f(t){const u=Math.min(1,(t-t0)/D),e=u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2;for(const k in tgt)obj[k]=from[k]+(tgt[k]-from[k])*e;upd();if(u<1)anim=requestAnimationFrame(f);else if(done)done()})(t0)}
+function go(s){const prev=step;step=Math.max(0,Math.min(3,s));visited.add(step);if(visited.size>=4&&!unlocked){unlocked=true;updNav();toast('Все разделы открыты!')}const k=step;
+ stepNote='';animateTo(P,stepTargets[k],upd1,()=>{stepNote=k<prev?backNotes[k]:notes[k];upd1()})}
+document.getElementById('next').onclick=()=>{if(step==3)show(1);else go(step+1)};document.getElementById('back').onclick=()=>go(step-1);
+upd1();stepNote=notes[0];upd1();
+
+// ---------- cards
+const cardDefs=[
+{t:'Параллелепипед',b:()=>[[0,0],[1.6,0],[1.6+.41,1.13],[.41,1.13]],c:[.7,.5,1.5],l:['6 граней — параллелограммы','Противоположные грани равны и параллельны','Боковые рёбра наклонены к основанию']},
+{t:'Прямой параллелепипед',b:()=>[[0,0],[1.6,0],[1.6+.41,1.13],[.41,1.13]],c:[0,0,1.5],l:['Боковые рёбра ⟂ основанию','4 боковые грани — прямоугольники','Основание — параллелограмм']},
+{t:'Прямоугольный параллелепипед',b:()=>[[0,0],[1.6,0],[1.6,1.2],[0,1.2]],c:[0,0,1.5],l:['Все 6 граней — прямоугольники','Три измерения a, b, c','d² = a² + b² + c²']},
+{t:'Куб',b:()=>[[0,0],[1.4,0],[1.4,1.4],[0,1.4]],c:[0,0,1.4],l:['Все 6 граней — квадраты','12 равных рёбер','d = a√3']}];
+function buildCards(id,defs,noArrow){const box=document.getElementById(id);
+ if(!box.querySelector('.card')){defs.forEach((d,i)=>{const div=document.createElement('div');div.className='card';
+  div.innerHTML='<h3>'+d.t+'</h3><canvas width="300" height="230"></canvas>'+(d.l?'<ul>'+d.l.map(x=>'<li>'+x+'</li>').join('')+'</ul>':'<p style="font-size:14px;margin:6px 4px">'+d.p+'</p>');
+  if(i>0){const ar=document.createElement('div');ar.className='arr'+(noArrow&&noArrow.includes(i)?' hid':'');ar.setAttribute('aria-hidden','true');box.appendChild(ar)}box.appendChild(div)})}
+ defs.forEach((d,i)=>draw(box.querySelectorAll('.card')[i].querySelector('canvas'),buildPrism(d.b(),d.c),{yaw:-0.5,pitch:0.5},d.sc||48,false,null))}
+function drawCards(){buildCards('cards',cardDefs)}
+const prismDefs=[
+{t:'Призма',b:()=>qb(3,'irr'),c:[.8,.4,1.6],sc:52,p:'<b>Призма</b> — многогранник, у которого две грани (основания) — равные многоугольники в параллельных плоскостях, а остальные грани (боковые) — параллелограммы.'},
+{t:'Прямая призма',b:()=>qb(3,'irr'),c:[0,0,1.6],sc:52,p:'<b>Прямая призма</b> — призма, у которой боковые <span class="hl">рёбра перпендикулярны</span> основаниям (боковые грани — прямоугольники).'},
+{t:'Правильная призма',b:()=>qb(3,'reg'),c:[0,0,1.6],sc:52,p:'<b>Правильная призма</b> — прямая призма, <span class="hl">в основании</span> которой лежит <span class="hl">правильный</span> многоугольник.'},
+{t:'Параллелепипед',b:()=>qb(4,'irr'),c:[.7,.4,1.5],sc:44,p:'<b>Параллелепипед</b> — четырёхугольная призма, в основании которой лежит параллелограмм.'}];
+function drawCards2(){buildCards('cards2',prismDefs,[3])}
+
+// ---------- Prism
+const view2={yaw:-0.5,pitch:0.55};const Q={n:3,kind:'irr',cx:0.8,cy:0.4,h:1.6};
+const nm={3:'треугольная',4:'четырёхугольная',5:'пятиугольная',6:'шестиугольная',7:'семиугольная',8:'восьмиугольная'};
+function qbase(){return qb(Q.n,Q.kind)}
+function qb(n,kind){if(kind=='reg')return[...Array(n)].map((_,i)=>[Math.cos(2*Math.PI*i/n-Math.PI/2+(n==4?Math.PI/4:0)),Math.sin(2*Math.PI*i/n-Math.PI/2+(n==4?Math.PI/4:0))]);
+ if(n==4)return[[-1.1,-.6],[.9,-.6],[1.4,.6],[-.6,.6]];
+ const jr=[1,.7,1.15,.8,1.05,.75,1.1,.9],ja=[0,.25,-.2,.3,-.15,.2,-.1,.15];
+ return[...Array(n)].map((_,i)=>{const a=2*Math.PI*i/n-Math.PI/2+ja[i]*0.8;return[jr[i]*Math.cos(a),jr[i]*Math.sin(a)]})}
+function upd2(){['n','cx','cy','h'].forEach(k=>{document.getElementById('q_'+k).value=Q[k];document.getElementById('w_'+k).textContent=k=='n'?Q.n:(+Q[k]).toFixed(2)});
+ document.getElementById('q_kind').value=Q.kind;
+ const straight=Math.abs(Q.cx)<0.03&&Math.abs(Q.cy)<0.03,reg=Q.kind=='reg';let name,sub='';
+ name=(!straight?'наклонная ':reg?'правильная ':'прямая ')+nm[Q.n]+' призма';
+ const cv=document.getElementById('c2');draw(cv,buildPrism(qbase(),[Q.cx,Q.cy,Q.h]),view2,D.sc,true,'rgba(202,99,120,.22)');
+ drawInfo(cv,name,sub,[{ok:true,t:'Грани — параллелограммы'},{ok:straight,t:'Рёбра ⟂ основанию'},{ok:reg,t:'Основание правильное'},{ok:Q.n==4,t:'Основание — параллелограмм'}])}
+['n','cx','cy','h'].forEach(k=>document.getElementById('q_'+k).oninput=e=>{Q[k]=+e.target.value;upd2()});
+document.getElementById('q_kind').onchange=e=>{Q.kind=e.target.value;upd2()};
+setupDrag(document.getElementById('c2'),view2,()=>D.sc,(wx,wy)=>{Q.cx=Math.max(-1.5,Math.min(1.5,Q.cx+wx));Q.cy=Math.max(-1.5,Math.min(1.5,Q.cy+wy));if(Math.abs(Q.cx)<0.04)Q.cx=0;if(Math.abs(Q.cy)<0.04)Q.cy=0;upd2()},upd2);
+const presets=[['Наклонная треугольная',{n:3,kind:'irr',cx:.8,cy:.4,h:1.6}],['→ Прямая треугольная',{n:3,kind:'irr',cx:0,cy:0,h:1.6}],['→ Правильная треугольная',{n:3,kind:'reg',cx:0,cy:0,h:1.6}],['Параллелепипед',{n:4,kind:'irr',cx:.7,cy:.4,h:1.5}],['Правильная четырёхугольная',{n:4,kind:'reg',cx:0,cy:0,h:2}],['Куб',{n:4,kind:'reg',cx:0,cy:0,h:1.41}],['Правильная пятиугольная',{n:5,kind:'reg',cx:0,cy:0,h:1.6}],['Правильная шестиугольная',{n:6,kind:'reg',cx:0,cy:0,h:1.6}]];
+const pr=document.getElementById('presets');const clicked=new Set();const ready=document.createElement('button');ready.className='b';ready.id='readyBox';ready.style.cssText='margin:0;width:100%;min-height:44px;display:none';ready.textContent='Я готов к финальному тесту!';ready.onclick=()=>show(3);
+presets.forEach(([t,o])=>{const b=document.createElement('button');b.className='b alt';b.style.cssText='margin:0;width:100%;min-height:44px';b.textContent=t;b.onclick=()=>{clicked.add(t);if(clicked.size==presets.length)ready.style.display='block';const tg={cx:o.cx,cy:o.cy,h:o.h};
+ if(Q.n!=o.n||Q.kind!=o.kind){Q.n=o.n;Q.kind=o.kind}animateTo(Q,tg,upd2)};pr.appendChild(b)});pr.appendChild(ready);
+upd2();
+
+// ---------- Quiz
+const qs=[
+{q:'Прямой параллелепипед, в основании которого параллелограмм с углом 60°. Какими являются его боковые грани?',o:['параллелограммами (не прямоугольниками)','прямоугольниками','квадратами'],a:1,h:'Боковые рёбра перпендикулярны основанию, значит каждая боковая грань имеет прямые углы — это прямоугольник. Квадратом она будет, только если ребро равно стороне основания.'},
+{q:'Чем прямоугольный параллелепипед отличается от прямого параллелепипеда?',o:['У него наклонены боковые рёбра','В основании лежит прямоугольник','У него 8 граней'],a:1,h:'Оба имеют боковые рёбра ⟂ основанию. Но у прямоугольного ещё и основание — прямоугольник, поэтому все 6 граней — прямоугольники.'},
+{q:'Верно ли, что всякий куб является прямоугольным параллелепипедом?',o:['Да','Нет, куб — отдельный вид','Только если ребро равно 1'],a:0,h:'Все грани куба — квадраты, а квадрат — частный случай прямоугольника. Поэтому куб ⊂ прямоугольный параллелепипед.'},
+{q:'Какая призма называется правильной?',o:['Любая с равными боковыми рёбрами','Прямая, с правильным многоугольником в основании','Любая с основанием-квадратом'],a:1,h:'Нужны два условия: боковые рёбра ⟂ основаниям (прямая) и правильный многоугольник в основании. Квадрат в основании наклонной призмы — не даёт правильной призмы.'},
+{q:'Какое из утверждений верно?',o:['Всякая прямая призма — правильная','Всякий прямоугольный параллелепипед — прямая призма','Всякая призма — параллелепипед'],a:1,h:'У прямоугольного параллелепипеда боковые рёбра перпендикулярны основанию, значит он прямая призма (с прямоугольником в основании). Прямая призма правильной бывает только при правильном многоугольнике в основании, а параллелепипедом призма является лишь при параллелограмме в основании.'}
+];
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const qz=document.getElementById('quiz');
+function buildQuiz(){let score=0,answered=0;qz.innerHTML='';const rs=document.getElementById('res');rs.style.display='none';
+ const list=shuf(qs).map(d=>({...d,opts:shuf(d.o.map((t,k)=>({t,ok:k==d.a})))}));
+ list.forEach((d,i)=>{const div=document.createElement('div');div.className='q';div.innerHTML='<b>'+(i+1)+'. '+d.q+'</b>';
+  const hint=document.createElement('div');hint.className='hint';const bs=[];
+  d.opts.forEach((op,j)=>{const b=document.createElement('button');b.textContent=op.t;b.onclick=()=>{if(div.dataset.done)return;div.dataset.done=1;answered++;
+   if(op.ok){score++;b.classList.add('good');hint.innerHTML='✔ Верно. '+d.h}else{b.classList.add('bad');bs[d.opts.findIndex(x=>x.ok)].classList.add('good');hint.innerHTML='✘ Неверно. '+d.h}
+   hint.style.display='block';if(answered==list.length){rs.style.display='block';
+    rs.innerHTML='Результат: '+score+' из '+list.length+' ('+Math.round(100*score/list.length)+'%). '+(score==list.length?'Отлично!':score>=3?'Хорошо — перечитайте подсказки к ошибкам.':'Вернитесь к разделам 1–3 и потренируйтесь с фигурами ещё раз.')+' <br><button class="b alt" id="again">Пройти заново</button>';
+    document.getElementById('again').onclick=()=>{location.hash='#summary';location.reload()}}};bs.push(b);div.appendChild(b)});
+  div.appendChild(hint);qz.appendChild(div)})}
+mob.addEventListener('change',()=>{applyDims();upd1();upd2()});
+buildQuiz();
+if(location.hash=='#summary'){show(1);history.replaceState(null,'',location.pathname+location.search)}
+</script></body></html>
